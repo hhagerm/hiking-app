@@ -57,4 +57,24 @@ async def login_user(
 async def get_me(
     user: User = Depends(get_current_user),
     ):
-    return user
+    return user 
+
+@user_router.post(
+    "/logout",
+    status_code=204,
+    summary="Logout user",
+)
+async def logout_user(
+    response: Response,
+    token: str | None = Depends(session_cookie),
+    svc: UserService = Depends(get_user_service),
+):
+    await svc.logout_user(token)
+    response.delete_cookie(
+        "session",
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        path="/",
+    )
+    

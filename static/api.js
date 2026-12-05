@@ -101,8 +101,8 @@ export const api = {
         request("POST", "/user/register",
                 { body: { email, username, password1, password2 } }),
 
-    // Not implemented on the backend yet; session.logout() tolerates 404/405.
-    logout: () => request("DELETE", "/user/session"),
+    // 204, no body.
+    logout: () => request("POST", "/user/logout"),
 
     // --- peaks ------------------------------------------------------------
     nearbyPeaks: ({ lat, lon, radiusM, limit }) =>

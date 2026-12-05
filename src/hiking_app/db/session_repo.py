@@ -20,6 +20,11 @@ WHERE s.token_hash = $1
   AND s.expires_ts > now()
 """
 
+REMOVE_SESSION_SQL = """
+DELETE FROM sessions
+WHERE token_hash = $1
+"""
+
 class SessionRepository:
     def __init__(self, conn: asyncpg.Connection) -> None:
         self.conn = conn
@@ -42,3 +47,6 @@ class SessionRepository:
             email=result["email"],
             create_ts=result["create_ts"],
         )
+        
+    async def remove_session(self, token_hash: bytes):
+        await self.conn.execute(REMOVE_SESSION_SQL, token_hash)

@@ -7,7 +7,7 @@ from argon2.exceptions import VerifyMismatchError
 from hiking_app.db import UserRepository, SessionRepository
 from hiking_app.models import User
 from hiking_app.core.exceptions import ValidationFailed, EmailTaken, UsernameTaken, InvalidCredentials
-from hiking_app.core.auth import new_session_token
+from hiking_app.core.auth import new_session_token, hash_token
 
 SPECIAL = "!@#$%^&*()-_=+[]{};:'\",.<>/?\\|`~"
 ph = PasswordHasher()
@@ -81,3 +81,13 @@ class UserService():
         raw, token_hash, expires_ts = new_session_token()
         await self.session_repo.add_session(token_hash, user.id, expires_ts)
         return user, raw
+    
+    async def logout_user(
+        self,
+        token: str | None
+    ):
+        if token is None: return
+        
+        await self.session_repo.remove_session(hash_token(token))
+        
+        

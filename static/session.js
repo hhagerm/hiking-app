@@ -55,15 +55,11 @@ export async function register(email, username, password1, password2) {
     return login(username, password1);
 }
 
-// Half-real until the backend grows DELETE /user/session: see docs/frontend.md.
-// The cookie is httponly, so a hard refresh will restore the session.
+// The backend clears the session row and the cookie; it is idempotent and
+// always answers 204, so there is no failure case worth reporting here.
 export async function logout() {
     try {
         await api.logout();
-    } catch (error) {
-        const notImplemented =
-            error instanceof ApiError && [404, 405].includes(error.status);
-        if (!notImplemented) throw error;
     } finally {
         setUser(null);
     }
